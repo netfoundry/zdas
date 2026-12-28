@@ -8,7 +8,6 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
-	"strings"
 	"testing"
 )
 
@@ -106,8 +105,16 @@ func TestGitHubProviderAuthorizeURL(t *testing.T) {
 	if u.Query().Get("state") != "mystate" {
 		t.Errorf("state = %q", u.Query().Get("state"))
 	}
-	if !strings.Contains(u.Query().Get("scope"), "read:user") {
-		t.Errorf("scope missing read:user: %q", u.Query().Get("scope"))
+	if got := u.Query().Get("scope"); got != "read:user user:email" {
+		t.Errorf("scope = %q, want no read:org without allowed_orgs", got)
+	}
+	p = NewGitHubProvider(ProviderConfig{Name: "gh", ClientID: "my-client", ClientSecret: "s", AllowedOrgs: []string{"acme"}})
+	u, err = url.Parse(p.AuthorizeURL("mystate", "https://zdas/callback"))
+	if err != nil {
+		t.Fatalf("parse: %v", err)
+	}
+	if got := u.Query().Get("scope"); got != "read:user user:email read:org" {
+		t.Errorf("scope with allowed_orgs = %q", got)
 	}
 }
 

@@ -63,13 +63,20 @@ func (p *GitHubProvider) Name() string { return p.name }
 // Issuer returns "https://github.com".
 func (p *GitHubProvider) Issuer() string { return gitHubIssuer }
 
-// AuthorizeURL builds GitHub's OAuth authorization URL.
+// AuthorizeURL builds GitHub's OAuth authorization URL. It asks for the
+// user's profile and addresses, and for their organizations only when
+// AllowedOrgs needs them, so GitHub's consent screen asks for no more than
+// is read.
 func (p *GitHubProvider) AuthorizeURL(state, redirectURI string) string {
+	scope := "read:user user:email"
+	if len(p.allowedOrgs) > 0 {
+		scope += " read:org"
+	}
 	return withQuery(p.authBaseURL, url.Values{
 		"client_id":    {p.clientID},
 		"redirect_uri": {redirectURI},
 		"state":        {state},
-		"scope":        {"read:user user:email read:org"},
+		"scope":        {scope},
 	})
 }
 
