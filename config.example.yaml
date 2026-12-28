@@ -86,8 +86,8 @@ fallback:
 #     client_secret: "secret"          # or use ZDAS_PROVIDER_GITHUB_CLIENT_SECRET env var
 #     username_field: "login"          # "login" | "name" | "email"
 #     user_id_field: "id"
-#     allowed_orgs:                    # only members of these orgs may enroll
-#       - "mycompany"
+#     allowed_orgs:                    # only members of these orgs may enroll; GitHub
+#       - "mycompany"                  # is asked for read:org only when this is set
 #   - type: "oidc"
 #     name: "google"
 #     client_id: "abc.apps.googleusercontent.com"
